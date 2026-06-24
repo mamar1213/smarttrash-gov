@@ -4,40 +4,53 @@ namespace App\Http\Controllers\Warga;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PetaController extends Controller
 {
+    public static function clearCache(): void
+    {
+        Cache::forget('tps_stations_all');
+    }
+
+    private function getTpsStations(): array
+    {
+        return Cache::remember('tps_stations_all', 300, function () {
+            $rows = DB::select("
+                SELECT
+                    id, name, code, address, kelurahan, kecamatan,
+                    status, kapasitas_m3, volume_saat_ini,
+                    jadwal_angkut::text AS jadwal_json,
+                    ST_Y(location) AS lat,
+                    ST_X(location) AS lng
+                FROM tps_stations
+                WHERE is_active = true AND location IS NOT NULL
+                ORDER BY kecamatan, name
+            ");
+
+            return array_map(fn ($r) => [
+                'id'              => $r->id,
+                'name'            => $r->name,
+                'code'            => $r->code,
+                'address'         => $r->address,
+                'kelurahan'       => $r->kelurahan,
+                'kecamatan'       => $r->kecamatan,
+                'status'          => $r->status,
+                'kapasitas_m3'    => $r->kapasitas_m3 !== null ? (float) $r->kapasitas_m3 : null,
+                'volume_saat_ini' => $r->volume_saat_ini !== null ? (float) $r->volume_saat_ini : null,
+                'jadwal_angkut'   => $r->jadwal_json ? json_decode($r->jadwal_json) : [],
+                'lat'             => (float) $r->lat,
+                'lng'             => (float) $r->lng,
+            ], $rows);
+        });
+    }
+
     public function index(): Response
     {
-        $rows = DB::select("
-            SELECT
-                id, name, code, address, kelurahan, kecamatan,
-                status, kapasitas_m3, volume_saat_ini,
-                jadwal_angkut::text AS jadwal_json,
-                ST_Y(location) AS lat,
-                ST_X(location) AS lng
-            FROM tps_stations
-            WHERE is_active = true AND location IS NOT NULL
-            ORDER BY kecamatan, name
-        ");
-
-        $tpsStations = array_map(fn ($r) => [
-            'id'              => $r->id,
-            'name'            => $r->name,
-            'code'            => $r->code,
-            'address'         => $r->address,
-            'kelurahan'       => $r->kelurahan,
-            'kecamatan'       => $r->kecamatan,
-            'status'          => $r->status,
-            'kapasitas_m3'    => $r->kapasitas_m3 !== null ? (float) $r->kapasitas_m3 : null,
-            'volume_saat_ini' => $r->volume_saat_ini !== null ? (float) $r->volume_saat_ini : null,
-            'jadwal_angkut'   => $r->jadwal_json ? json_decode($r->jadwal_json) : [],
-            'lat'             => (float) $r->lat,
-            'lng'             => (float) $r->lng,
-        ], $rows);
+        $tpsStations = $this->getTpsStations();
 
         $ringkasan = [
             'total'    => count($tpsStations),
@@ -96,30 +109,8 @@ class PetaController extends Controller
             'jarak_meter'     => (int) $r->jarak_meter,
         ], $rows);
 
-        // Ambil semua TPS (untuk tetap tampilkan peta penuh)
-        $allRows = DB::select("
-            SELECT id, name, code, address, kelurahan, kecamatan,
-                   status, kapasitas_m3, volume_saat_ini,
-                   jadwal_angkut::text AS jadwal_json,
-                   ST_Y(location) AS lat, ST_X(location) AS lng
-            FROM tps_stations WHERE is_active = true AND location IS NOT NULL
-            ORDER BY kecamatan, name
-        ");
-
-        $tpsStations = array_map(fn ($r) => [
-            'id'              => $r->id,
-            'name'            => $r->name,
-            'code'            => $r->code,
-            'address'         => $r->address,
-            'kelurahan'       => $r->kelurahan,
-            'kecamatan'       => $r->kecamatan,
-            'status'          => $r->status,
-            'kapasitas_m3'    => $r->kapasitas_m3 !== null ? (float) $r->kapasitas_m3 : null,
-            'volume_saat_ini' => $r->volume_saat_ini !== null ? (float) $r->volume_saat_ini : null,
-            'jadwal_angkut'   => $r->jadwal_json ? json_decode($r->jadwal_json) : [],
-            'lat'             => (float) $r->lat,
-            'lng'             => (float) $r->lng,
-        ], $allRows);
+        // Ambil semua TPS dari cache
+        $tpsStations = $this->getTpsStations();
 
         $ringkasan = [
             'total'    => count($tpsStations),

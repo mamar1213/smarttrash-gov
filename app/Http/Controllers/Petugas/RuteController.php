@@ -194,6 +194,73 @@ class RuteController extends Controller
         return back()->with('success', 'Rute selesai! Terima kasih sudah bertugas hari ini. 🏁');
     }
 
+    public function riwayat(): Response
+    {
+        $petugasId = auth()->id();
+
+        $rows = DB::select("
+            SELECT
+                cr.id,
+                cr.tanggal,
+                cr.status,
+                cr.engine_used,
+                cr.estimasi_durasi,
+                cr.total_distance_m,
+                cr.started_at,
+                cr.completed_at,
+                cr.tps_sequence,
+                COUNT(s.item) FILTER (WHERE s.item->>'status' = 'selesai')  AS tps_selesai,
+                COUNT(s.item) FILTER (WHERE s.item->>'status' = 'kendala')  AS tps_kendala,
+                COUNT(s.item)                                                AS total_tps
+            FROM collection_routes cr
+            CROSS JOIN LATERAL jsonb_array_elements(cr.tps_sequence) AS s(item)
+            WHERE cr.petugas_id = ?
+              AND cr.tanggal >= CURRENT_DATE - INTERVAL '30 days'
+            GROUP BY cr.id
+            ORDER BY cr.tanggal DESC
+            LIMIT 30
+        ", [$petugasId]);
+
+        $riwayat = array_map(function ($r) {
+            $durasi = null;
+            if ($r->started_at && $r->completed_at) {
+                $menit = (int) round(
+                    (strtotime($r->completed_at) - strtotime($r->started_at)) / 60
+                );
+                $durasi = $menit < 60
+                    ? "{$menit} menit"
+                    : floor($menit / 60) . 'j ' . ($menit % 60) . 'm';
+            }
+
+            return [
+                'id'           => $r->id,
+                'tanggal'      => $r->tanggal,
+                'status'       => $r->status,
+                'engine_used'  => $r->engine_used,
+                'total_tps'    => (int) $r->total_tps,
+                'tps_selesai'  => (int) $r->tps_selesai,
+                'tps_kendala'  => (int) $r->tps_kendala,
+                'jarak_km'     => $r->total_distance_m ? round($r->total_distance_m / 1000, 1) : null,
+                'durasi_aktual'=> $durasi,
+                'started_at'   => $r->started_at,
+                'completed_at' => $r->completed_at,
+            ];
+        }, $rows);
+
+        // Ringkasan bulan ini
+        $bulanIni = array_filter($riwayat, fn ($r) => str_starts_with($r['tanggal'], date('Y-m')));
+        $ringkasan = [
+            'total_rute'         => count($bulanIni),
+            'total_tps_selesai'  => array_sum(array_column(array_values($bulanIni), 'tps_selesai')),
+            'total_rute_selesai' => count(array_filter(array_values($bulanIni), fn ($r) => $r['status'] === 'completed')),
+        ];
+
+        return Inertia::render('Petugas/RiwayatRute', [
+            'riwayat'  => $riwayat,
+            'ringkasan' => $ringkasan,
+        ]);
+    }
+
     // ── Private ───────────────────────────────────────────────────
 
     private function buildSequenceWithCoords(CollectionRoute $rute): array

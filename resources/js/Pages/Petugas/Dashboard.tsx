@@ -164,11 +164,16 @@ export default function PetugasDashboard({ auth, rute_hari_ini, tps_butuh_angkut
                         <span className="text-xs text-gray-500">Checklist & navigasi TPS</span>
                         <span className="text-xs text-orange-500 font-medium block mt-2 group-hover:underline">Buka →</span>
                     </a>
-                    <div className="glass rounded-2xl p-5 opacity-60">
+                    <a
+                        href="/petugas/riwayat"
+                        className="group glass-light rounded-2xl p-5 hover:bg-white/90 hover:shadow-md transition-all relative overflow-hidden block"
+                    >
+                        <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-amber-500 to-yellow-400 rounded-t-2xl" />
                         <span className="text-3xl block mb-3">📊</span>
-                        <span className="font-semibold text-white/80 text-sm block">Riwayat Rute</span>
-                        <span className="text-xs text-white/50">Segera hadir</span>
-                    </div>
+                        <span className="font-semibold text-gray-700 text-sm block">Riwayat Rute</span>
+                        <span className="text-xs text-gray-500">Rekap pengangkutan</span>
+                        <span className="text-xs text-orange-500 font-medium block mt-2 group-hover:underline">Buka →</span>
+                    </a>
                 </div>
             </div>
         </div>

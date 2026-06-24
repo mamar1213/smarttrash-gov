@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Events\TpsStatusUpdated;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Warga\PetaController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -77,6 +78,8 @@ class TpsController extends Controller
             volume_saat_ini: $tps->volume_saat_ini !== null ? (float) $tps->volume_saat_ini : null,
             kapasitas_m3: $tps->kapasitas_m3 !== null ? (float) $tps->kapasitas_m3 : null,
         ))->toOthers();
+
+        PetaController::clearCache();
 
         return back()->with('success', 'Status TPS berhasil diperbarui.');
     }

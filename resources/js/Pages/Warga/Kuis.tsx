@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { PageProps } from '../../types/models';
 
@@ -53,6 +53,15 @@ export default function Kuis({ auth, soal, totalPoin, kuisSelesai, hasil }: Prop
     const [current, setCurrent]   = useState(0);
     const [answers, setAnswers]   = useState<Record<number, string>>({});
     const [submitting, setSubmitting] = useState(false);
+
+    // Inertia tidak re-mount komponen saat redirect ke URL yang sama,
+    // jadi useState initial value tidak berubah. useEffect mendeteksi
+    // perubahan prop `hasil` dan pindah ke phase review.
+    useEffect(() => {
+        if (hasil) {
+            setPhase('review');
+        }
+    }, [hasil]);
 
     const currentSoal = soal[current];
     const totalSoal   = soal.length;

@@ -105,10 +105,16 @@ class LaporanController extends Controller
             'lat'            => ['required', 'numeric', 'between:-90,90'],
             'lng'            => ['required', 'numeric', 'between:-180,180'],
             'tps_id'         => ['nullable', 'integer', 'exists:tps_stations,id'],
+            'foto'           => ['nullable', 'file', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
         ]);
 
         $kategoriMeta = self::kategoriList()[$data['kategori']];
         $priority     = $kategoriMeta['prioritas'];
+
+        $fotoPath = null;
+        if ($request->hasFile('foto')) {
+            $fotoPath = $request->file('foto')->store('laporan-foto', 'public');
+        }
 
         WasteReport::insertWithLocation([
             'reporter_id'    => auth()->id(),
@@ -116,6 +122,7 @@ class LaporanController extends Controller
             'address_detail' => $data['address_detail'] ?? null,
             'kategori'       => $data['kategori'],
             'deskripsi'      => $data['deskripsi'] ?? null,
+            'foto_path'      => $fotoPath,
             'status'         => 'submitted',
             'priority'       => $priority,
         ], (float) $data['lat'], (float) $data['lng']);

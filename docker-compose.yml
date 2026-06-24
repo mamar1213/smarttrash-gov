@@ -138,10 +138,8 @@ services:
       SOKETI_DEFAULT_APP_SECRET: "${PUSHER_APP_SECRET:-smarttrash_secret}"
       SOKETI_DEFAULT_APP_ENABLE_CLIENT_MESSAGES: "false"
       SOKETI_DEFAULT_APP_MAX_CONNECTIONS: "100"
-      # Redis adapter: multiple app replicas share WebSocket state.
-      SOKETI_ADAPTER_DRIVER: "redis"
-      SOKETI_REDIS_HOST: "redis"
-      SOKETI_REDIS_PORT: "6379"
+      # Local adapter: cukup untuk single-server (tidak butuh Redis).
+      SOKETI_ADAPTER_DRIVER: "local"
     networks:
       - smarttrash_net
     depends_on:

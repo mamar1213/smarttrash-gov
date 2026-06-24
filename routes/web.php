@@ -27,9 +27,9 @@ Route::get('/', fn () => redirect('/login'));
 // ── Auth ─────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
     Route::get('/login',    [LoginController::class, 'show'])->name('login');
-    Route::post('/login',   [LoginController::class, 'store']);
+    Route::post('/login',   [LoginController::class, 'store'])->middleware('throttle:5,1');
     Route::get('/register', [RegisterController::class, 'show'])->name('register');
-    Route::post('/register',[RegisterController::class, 'store']);
+    Route::post('/register',[RegisterController::class, 'store'])->middleware('throttle:3,1');
 });
 
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
@@ -51,9 +51,9 @@ Route::middleware(['auth', 'role:warga'])->prefix('warga')->group(function () {
     Route::get('/peta/terdekat',  [PetaController::class, 'terdekat'])->name('warga.peta.terdekat');
     Route::get('/edukasi',        [EdukasiController::class, 'index'])->name('warga.edukasi');
     Route::get('/kuis',           [KuisController::class, 'index'])->name('warga.kuis');
-    Route::post('/kuis/submit',   [KuisController::class, 'submit'])->name('warga.kuis.submit');
+    Route::post('/kuis/submit',   [KuisController::class, 'submit'])->middleware('throttle:20,60')->name('warga.kuis.submit');
     Route::get('/laporan',        [LaporanController::class, 'index'])->name('warga.laporan');
-    Route::post('/laporan',       [LaporanController::class, 'store'])->name('warga.laporan.store');
+    Route::post('/laporan',       [LaporanController::class, 'store'])->middleware('throttle:10,60')->name('warga.laporan.store');
     Route::get('/leaderboard',             [LeaderboardController::class, 'index'])->name('warga.leaderboard');
     Route::get('/jadwal',                  [JadwalController::class, 'index'])->name('warga.jadwal');
     Route::get('/jadwal/{kecamatan}',      [JadwalController::class, 'byKecamatan'])->name('warga.jadwal.kecamatan');
@@ -67,11 +67,12 @@ Route::middleware(['auth', 'role:warga'])->prefix('warga')->group(function () {
 Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->group(function () {
     Route::get('/',                  [PetugasDashboard::class, 'index'])->name('petugas.dashboard');
     Route::get('/rute',              [RuteController::class, 'index'])->name('petugas.rute');
-    Route::post('/rute/generate',    [RuteController::class, 'generate'])->name('petugas.rute.generate');
+    Route::post('/rute/generate',    [RuteController::class, 'generate'])->middleware('throttle:5,1')->name('petugas.rute.generate');
     Route::post('/rute/mulai',       [RuteController::class, 'mulai'])->name('petugas.rute.mulai');
     Route::post('/rute/tps-selesai', [RuteController::class, 'tpsSelesai'])->name('petugas.rute.tps-selesai');
     Route::post('/rute/kendala',     [RuteController::class, 'kendala'])->name('petugas.rute.kendala');
     Route::post('/rute/selesai',     [RuteController::class, 'selesai'])->name('petugas.rute.selesai');
+    Route::get('/riwayat',           [RuteController::class, 'riwayat'])->name('petugas.riwayat');
 });
 
 // ── Admin ─────────────────────────────────────────────────────────
