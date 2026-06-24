@@ -1,0 +1,6 @@
+{
+  "name": "SmartTrash Gov",
+  "description": "Smart Urban Waste Management Portal and Educational Platform",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

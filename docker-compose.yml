@@ -1,0 +1,204 @@
+##############################################################################
+# SmartTrash Gov — Docker Compose
+#
+# Port mapping (XAMPP-safe — no conflicts with Apache :80 or MySQL :3306):
+#   Nginx    host:8080  → container:80
+#   Postgres host:5433  → container:5432
+#   Redis    host:6380  → container:6379
+#   Soketi   host:6001  → container:6001
+#   OSRM     host:5000  → container:5000  (optional profile)
+#
+# Quick start:
+#   make setup            → first-time setup (install + migrate + build)
+#   make up               → start all services (except OSRM)
+#   make osrm-up          → start OSRM after preparing data with make osrm-setup
+#
+# OSRM is isolated behind the "osrm" profile so the core stack starts without
+# it.  If the data file is missing, the entrypoint script exits 0 (no crash).
+##############################################################################
+
+services:
+
+  # ─── Laravel Application (PHP-FPM) ──────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: .docker/php/Dockerfile
+    container_name: smarttrash_app
+    restart: unless-stopped
+    working_dir: /var/www
+    ports:
+      - "5173:5173"              # ← Vite dev server (HMR)
+    volumes:
+      # Bind-mount the entire project directory.
+      - .:/var/www
+      # Named volumes for vendor/ and node_modules/ prevent macOS bind-mount
+      # performance degradation and avoid permission conflicts between host
+      # and container user IDs.
+      - app_vendor:/var/www/vendor
+      - app_node_modules:/var/www/node_modules
+    environment:
+      APP_ENV: "${APP_ENV:-local}"
+      APP_DEBUG: "${APP_DEBUG:-true}"
+    networks:
+      - smarttrash_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ─── Nginx Web Server ────────────────────────────────────────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: smarttrash_nginx
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www
+      - ./.docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - smarttrash_net
+    depends_on:
+      - app
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # ─── PostgreSQL 16 + PostGIS 3.4 ─────────────────────────────────────────
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: smarttrash_postgres
+    restart: unless-stopped
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: "${DB_DATABASE:-smarttrash}"
+      POSTGRES_USER: "${DB_USERNAME:-smarttrash_user}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:-smarttrash_secret}"
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # SQL scripts in this directory run once on first container creation.
+      # 01-postgis.sql enables the PostGIS and pg_trgm extensions.
+      - ./.docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - smarttrash_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-smarttrash_user} -d ${DB_DATABASE:-smarttrash}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ─── Redis 7 (Queue + Cache + Session) ───────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: smarttrash_redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    # AOF persistence: queue jobs survive container restarts.
+    # allkeys-lru eviction policy: evict least-recently-used keys when
+    # memory is full (safe for cache; queue jobs persist via AOF).
+    command: >
+      redis-server
+      --appendonly yes
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    networks:
+      - smarttrash_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # ─── Soketi (Self-hosted WebSocket / Pusher-compatible) ──────────────────
+  # Provides real-time TPS status updates to the Admin dashboard when field
+  # officers mark a collection stop as visited.
+  soketi:
+    image: quay.io/soketi/soketi:latest-16-alpine
+    container_name: smarttrash_soketi
+    restart: unless-stopped
+    ports:
+      - "6001:6001"
+      - "9601:9601"   # Soketi metrics/dashboard
+    environment:
+      SOKETI_DEBUG: "${SOKETI_DEBUG:-0}"
+      SOKETI_DEFAULT_APP_ID: "${PUSHER_APP_ID:-smarttrash}"
+      SOKETI_DEFAULT_APP_KEY: "${PUSHER_APP_KEY:-smarttrash_key}"
+      SOKETI_DEFAULT_APP_SECRET: "${PUSHER_APP_SECRET:-smarttrash_secret}"
+      SOKETI_DEFAULT_APP_ENABLE_CLIENT_MESSAGES: "false"
+      SOKETI_DEFAULT_APP_MAX_CONNECTIONS: "100"
+      # Redis adapter: multiple app replicas share WebSocket state.
+      SOKETI_ADAPTER_DRIVER: "redis"
+      SOKETI_REDIS_HOST: "redis"
+      SOKETI_REDIS_PORT: "6379"
+    networks:
+      - smarttrash_net
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # ─── OSRM Route Engine ───────────────────────────────────────────────────
+  #
+  # OPTIONAL — activated via the "osrm" profile:
+  #   docker compose --profile osrm up -d
+  #   make osrm-up
+  #
+  # The entrypoint script (.docker/osrm/entrypoint.sh) detects whether the
+  # pre-processed data file exists:
+  #   - EXISTS:  starts osrm-routed normally
+  #   - MISSING: prints setup instructions and exits 0 (no crash-loop)
+  #
+  # `restart: on-failure:3` means Docker retries on non-zero exits only.
+  # A clean exit (0) from the "missing data" branch is NOT retried.
+  #
+  # To prepare OSRM data: make osrm-setup (downloads ~200 MB, takes ~15 min)
+  osrm:
+    image: osrm/osrm-backend:latest
+    container_name: smarttrash_osrm
+    restart: "on-failure:3"
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./osrm-data:/data
+      # Mount the graceful entrypoint script from the repo.
+      - ./.docker/osrm/entrypoint.sh:/entrypoint.sh:ro
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    networks:
+      - smarttrash_net
+    profiles:
+      - osrm
+
+# ─── Named Volumes ───────────────────────────────────────────────────────────
+volumes:
+  # PostgreSQL data — persists across container recreations.
+  postgres_data:
+    driver: local
+  # Redis data — persists queue jobs and cache across restarts.
+  redis_data:
+    driver: local
+  # PHP Composer vendor directory — avoids macOS bind-mount slowness.
+  app_vendor:
+    driver: local
+  # Node.js node_modules — avoids cross-platform symlink and permission issues.
+  app_node_modules:
+    driver: local
+
+# ─── Networks ────────────────────────────────────────────────────────────────
+networks:
+  smarttrash_net:
+    driver: bridge
+    # Explicit subnet avoids conflicts with common VPN address ranges.
+    ipam:
+      config:
+        - subnet: "172.30.0.0/24"
