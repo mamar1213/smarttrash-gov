@@ -1,5 +1,8 @@
 import { lazy, Suspense, useState } from 'react';
 import { router } from '@inertiajs/react';
+import {
+    Check, AlertTriangle, Truck, Map, Flag, CheckCheck,
+} from 'lucide-react';
 import { PageProps } from '../../types/models';
 import type { RouteStop } from '../../components/maps/RouteMap';
 
@@ -84,6 +87,7 @@ export default function Rute({ auth, rute, tpsSequence, totalTps, selesaiCount, 
             {/* Navbar */}
             <nav className="glass-dark px-4 py-3 flex items-center justify-between flex-shrink-0">
                 <div className="flex items-center gap-3">
+                    <img src="/images/smarttrash-icon-mark.svg" alt="SmartTrash" className="w-5 h-7 flex-shrink-0" />
                     <a href="/petugas" className="text-blue-300 hover:text-white text-sm">← Dashboard</a>
                     <span className="text-blue-500">|</span>
                     <span className="font-semibold text-sm">Rute Pengangkutan</span>
@@ -120,7 +124,7 @@ export default function Rute({ auth, rute, tpsSequence, totalTps, selesaiCount, 
             {!rute && (
                 <div className="flex-1 flex items-center justify-center p-8">
                     <div className="text-center max-w-sm">
-                        <div className="text-6xl mb-4">🚛</div>
+                        <Truck className="w-16 h-16 mx-auto mb-4 text-white/30" />
                         <h2 className="text-xl font-bold mb-2">Tidak Ada Rute Hari Ini</h2>
                         <p className="text-gray-400 text-sm mb-2">
                             Saat ini ada <strong className="text-orange-400">{tpsButuhAngkut} TPS</strong> yang membutuhkan pengangkutan.
@@ -132,7 +136,7 @@ export default function Rute({ auth, rute, tpsSequence, totalTps, selesaiCount, 
                             onClick={() => router.post('/petugas/rute/generate')}
                             className="bg-orange-500 hover:bg-orange-600 text-white font-bold px-6 py-3 rounded-xl transition-colors"
                         >
-                            🗺️ Generate Rute Hari Ini
+                            <Map className="w-4 h-4 inline mr-1.5" />Generate Rute Hari Ini
                         </button>
                     </div>
                 </div>
@@ -170,8 +174,8 @@ export default function Rute({ auth, rute, tpsSequence, totalTps, selesaiCount, 
 
                             {/* Stats row */}
                             <div className="flex gap-3 text-xs mt-2">
-                                <span className="text-green-400">✓ {selesaiCount} selesai</span>
-                                {kendalaCount > 0 && <span className="text-red-400">⚠ {kendalaCount} kendala</span>}
+                                <span className="text-green-400 flex items-center gap-1"><Check className="w-3 h-3" /> {selesaiCount} selesai</span>
+                                {kendalaCount > 0 && <span className="text-red-400 flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> {kendalaCount} kendala</span>}
                                 <span className="text-gray-400">{rute.estimasi_durasi_format}</span>
                             </div>
                         </div>
@@ -196,7 +200,7 @@ export default function Rute({ auth, rute, tpsSequence, totalTps, selesaiCount, 
                                                 isNext    ? 'bg-orange-500 text-white' :
                                                 'bg-gray-600 text-gray-300'
                                             }`}>
-                                                {isSelesai ? '✓' : isKendala ? '!' : stop.order}
+                                                {isSelesai ? <Check className="w-3.5 h-3.5" /> : isKendala ? <AlertTriangle className="w-3.5 h-3.5" /> : stop.order}
                                             </div>
 
                                             <div className="flex-1 min-w-0">
@@ -229,15 +233,15 @@ export default function Rute({ auth, rute, tpsSequence, totalTps, selesaiCount, 
                                                         <button
                                                             onClick={() => handleTpsSelesai(stop.tps_id)}
                                                             disabled={loadingAction === `tps-${stop.tps_id}`}
-                                                            className="flex-1 bg-green-700 hover:bg-green-600 text-white text-xs py-1 px-2 rounded-lg disabled:opacity-50 transition-colors"
+                                                            className="flex-1 inline-flex items-center justify-center gap-1 bg-green-700 hover:bg-green-600 text-white text-xs py-1 px-2 rounded-lg disabled:opacity-50 transition-colors"
                                                         >
-                                                            ✓ Selesai
+                                                            <Check className="w-3.5 h-3.5" /> Selesai
                                                         </button>
                                                         <button
                                                             onClick={() => setShowKendalaModal(stop.tps_id)}
                                                             className="bg-red-800 hover:bg-red-700 text-white text-xs py-1 px-2 rounded-lg transition-colors"
                                                         >
-                                                            ⚠
+                                                            <AlertTriangle className="w-3.5 h-3.5" />
                                                         </button>
                                                     </div>
                                                 )}
@@ -256,7 +260,7 @@ export default function Rute({ auth, rute, tpsSequence, totalTps, selesaiCount, 
                                     disabled={loadingAction === 'mulai'}
                                     className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 rounded-xl text-sm disabled:opacity-50 transition-colors"
                                 >
-                                    🚛 Mulai Rute
+                                    <Truck className="w-4 h-4 inline mr-1.5" />Mulai Rute
                                 </button>
                             )}
 
@@ -264,15 +268,15 @@ export default function Rute({ auth, rute, tpsSequence, totalTps, selesaiCount, 
                                 <button
                                     onClick={handleSelesai}
                                     disabled={loadingAction === 'selesai'}
-                                    className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl text-sm disabled:opacity-50 transition-colors"
+                                    className="w-full inline-flex items-center justify-center gap-1.5 bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl text-sm disabled:opacity-50 transition-colors"
                                 >
-                                    🏁 Selesai Semua
+                                    <Flag className="w-4 h-4" />Selesai Semua
                                 </button>
                             )}
 
                             {rute.status === 'completed' && (
-                                <div className="text-center text-green-400 text-sm font-medium py-2">
-                                    🎉 Rute selesai! Terima kasih.
+                                <div className="text-center text-green-400 text-sm font-medium py-2 flex items-center justify-center gap-1.5">
+                                    <CheckCheck className="w-4 h-4" /> Rute selesai! Terima kasih.
                                 </div>
                             )}
                         </div>
@@ -295,7 +299,7 @@ export default function Rute({ auth, rute, tpsSequence, totalTps, selesaiCount, 
                                     onClick={handleMulai}
                                     className="w-full bg-orange-500 text-white font-bold py-3 rounded-xl text-sm shadow-lg"
                                 >
-                                    🚛 Mulai Rute — {totalTps} TPS
+                                    <Truck className="w-4 h-4 inline mr-1.5" />Mulai Rute — {totalTps} TPS
                                 </button>
                             )}
                             {rute.status === 'active' && nextStop && (
@@ -306,15 +310,15 @@ export default function Rute({ auth, rute, tpsSequence, totalTps, selesaiCount, 
                                     <div className="flex gap-2 mt-2">
                                         <button
                                             onClick={() => handleTpsSelesai(nextStop.tps_id)}
-                                            className="flex-1 bg-green-600 text-white text-xs py-2 rounded-lg font-medium"
+                                            className="flex-1 inline-flex items-center justify-center gap-1 bg-green-600 text-white text-xs py-2 rounded-lg font-medium"
                                         >
-                                            ✓ TPS Selesai
+                                            <Check className="w-3.5 h-3.5" /> TPS Selesai
                                         </button>
                                         <button
                                             onClick={() => setShowKendalaModal(nextStop.tps_id)}
-                                            className="bg-red-700 text-white text-xs py-2 px-3 rounded-lg"
+                                            className="inline-flex items-center gap-1 bg-red-700 text-white text-xs py-2 px-3 rounded-lg"
                                         >
-                                            ⚠ Kendala
+                                            <AlertTriangle className="w-3.5 h-3.5" /> Kendala
                                         </button>
                                     </div>
                                 </div>
@@ -349,7 +353,7 @@ export default function Rute({ auth, rute, tpsSequence, totalTps, selesaiCount, 
             {showKendalaModal !== null && (
                 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
                     <div className="glass-modal rounded-2xl w-full max-w-sm p-5">
-                        <h3 className="font-bold text-lg mb-1">⚠️ Laporkan Kendala</h3>
+                        <h3 className="font-bold text-lg mb-1 flex items-center gap-2"><AlertTriangle className="w-5 h-5 text-amber-400" /> Laporkan Kendala</h3>
                         <p className="text-gray-400 text-sm mb-4">
                             TPS #{tpsSequence.find(s => s.tps_id === showKendalaModal)?.tps?.name}
                         </p>

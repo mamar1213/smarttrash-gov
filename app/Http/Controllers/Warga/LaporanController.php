@@ -158,6 +158,6 @@ class LaporanController extends Controller
 
         return redirect()
             ->route('warga.laporan')
-            ->with('success', "Laporan berhasil dikirim! Anda mendapat +5 poin. 🎉");
+            ->with('success', "Laporan berhasil dikirim! Anda mendapat +5 poin.");
     }
 }

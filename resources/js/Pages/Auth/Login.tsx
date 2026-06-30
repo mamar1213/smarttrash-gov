@@ -41,9 +41,11 @@ export default function Login({ errors = {}, success }: LoginProps) {
                 <div className="relative z-10 flex flex-col justify-between p-12 text-white w-full">
                     {/* Brand */}
                     <div className="flex items-center gap-3">
-                        <div className="glass w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold">
-                            🗑️
-                        </div>
+                        <img
+                            src="/images/smarttrash-icon-mark.svg"
+                            alt="SmartTrash"
+                            className="w-10 h-12 drop-shadow-lg"
+                        />
                         <div>
                             <div className="font-bold text-lg leading-none">SmartTrash Gov</div>
                             <div className="text-green-200 text-xs">DLH Kota Surabaya</div>
@@ -96,9 +98,7 @@ export default function Login({ errors = {}, success }: LoginProps) {
 
                 {/* Mobile logo */}
                 <div className="lg:hidden flex items-center gap-2 mb-8 relative z-10">
-                    <div className="w-9 h-9 bg-green-600 rounded-xl flex items-center justify-center text-white font-bold text-sm">
-                        ST
-                    </div>
+                    <img src="/images/smarttrash-icon-mark.svg" alt="SmartTrash" className="w-8 h-10" />
                     <div>
                         <div className="font-bold text-gray-800 leading-none">SmartTrash Gov</div>
                         <div className="text-gray-400 text-xs">DLH Kota Surabaya</div>

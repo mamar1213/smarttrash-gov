@@ -1,7 +1,13 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import {
+    Trash2, AlertTriangle, FileText, Clock, Users, HardHat,
+    Settings2, ClipboardCheck, Map, BarChart3, Receipt, Trophy,
+    type LucideIcon,
+} from 'lucide-react';
 import { PageProps } from '../../types/models';
 import { usePrivateChannel, usePublicChannel } from '../../hooks/useBroadcast';
+import { STATUS_CONFIG } from '../../lib/status-config';
 
 // ── Types ─────────────────────────────────────────────────────────
 
@@ -28,18 +34,6 @@ interface Props extends PageProps {
 // ── Helpers ───────────────────────────────────────────────────────
 
 const STATUS_LABEL: Record<string, string> = { kosong: 'Kosong', normal: 'Normal', penuh: 'Penuh', overflow: 'Meluap', nonaktif: 'Nonaktif' };
-
-const LAPORAN_STATUS: Record<string, string> = {
-    submitted:   'bg-blue-100/80 text-blue-700',
-    verified:    'bg-purple-100/80 text-purple-700',
-    in_progress: 'bg-orange-100/80 text-orange-700',
-    resolved:    'bg-green-100/80 text-green-700',
-    rejected:    'bg-red-100/80 text-red-700',
-};
-const LAPORAN_STATUS_LABEL: Record<string, string> = {
-    submitted: 'Terkirim', verified: 'Diverifikasi',
-    in_progress: 'Diproses', resolved: 'Selesai', rejected: 'Ditolak',
-};
 
 const PRIORITY_COLOR = ['', 'text-gray-400', 'text-blue-500', 'text-orange-500', 'text-red-600'];
 
@@ -161,13 +155,13 @@ export default function AdminDashboard({ auth, stats, chartTpsStatus, chartLapor
         });
     });
 
-    const statCards = [
-        { label: 'TPS Aktif',          value: stats.total_tps,  icon: '🗑️',  accent: 'text-green-300' },
-        { label: 'TPS Butuh Angkut',   value: liveTpsCount,     icon: '⚠️',  accent: 'text-orange-300' },
-        { label: 'Laporan Hari Ini',   value: liveLaporanCount, icon: '📋',  accent: 'text-blue-300' },
-        { label: 'Laporan Pending',    value: livePending,      icon: '⏳',  accent: 'text-red-300' },
-        { label: 'Total Warga',        value: stats.total_warga,      icon: '👥',  accent: 'text-purple-300' },
-        { label: 'Total Petugas',      value: stats.total_petugas,    icon: '👷',  accent: 'text-indigo-300' },
+    const statCards: { label: string; value: number; chipBg: string; Icon: LucideIcon; iconClass: string }[] = [
+        { label: 'TPS Aktif',        value: stats.total_tps,     chipBg: 'bg-emerald-500/15', Icon: Trash2,        iconClass: 'text-emerald-400' },
+        { label: 'TPS Butuh Angkut', value: liveTpsCount,        chipBg: 'bg-amber-500/15',   Icon: AlertTriangle, iconClass: 'text-amber-400'   },
+        { label: 'Laporan Hari Ini', value: liveLaporanCount,    chipBg: 'bg-blue-500/15',    Icon: FileText,      iconClass: 'text-blue-400'    },
+        { label: 'Laporan Pending',  value: livePending,         chipBg: 'bg-amber-500/15',   Icon: Clock,         iconClass: 'text-amber-400'   },
+        { label: 'Total Warga',      value: stats.total_warga,   chipBg: 'bg-blue-500/15',    Icon: Users,         iconClass: 'text-blue-400'    },
+        { label: 'Total Petugas',    value: stats.total_petugas, chipBg: 'bg-blue-500/15',    Icon: HardHat,       iconClass: 'text-blue-400'    },
     ];
 
     return (
@@ -190,9 +184,7 @@ export default function AdminDashboard({ auth, stats, chartTpsStatus, chartLapor
 
                 <nav className="relative z-10 flex justify-between items-center px-4 py-4 sticky top-0">
                     <div className="flex items-center gap-2.5">
-                        <div className="glass w-9 h-9 rounded-xl flex items-center justify-center">
-                            <span className="text-lg">🏛️</span>
-                        </div>
+                        <img src="/images/smarttrash-icon-mark.svg" alt="SmartTrash" className="w-7 h-9 drop-shadow" />
                         <div>
                             <div className="font-bold text-white leading-tight">SmartTrash Gov</div>
                             <div className="text-amber-300/80 text-[10px] uppercase tracking-widest">Dinas Lingkungan Hidup</div>
@@ -233,8 +225,10 @@ export default function AdminDashboard({ auth, stats, chartTpsStatus, chartLapor
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
                     {statCards.map(c => (
                         <div key={c.label} className="glass rounded-xl p-4 text-center">
-                            <div className="text-2xl mb-1">{c.icon}</div>
-                            <div className={`text-2xl font-bold ${c.accent}`}>{c.value}</div>
+                            <div className={`w-10 h-10 rounded-xl ${c.chipBg} flex items-center justify-center mx-auto mb-2`}>
+                                <c.Icon className={`w-5 h-5 ${c.iconClass}`} />
+                            </div>
+                            <div className="text-2xl font-bold text-white">{c.value}</div>
                             <div className="text-white/50 text-xs mt-0.5">{c.label}</div>
                         </div>
                     ))}
@@ -292,7 +286,10 @@ export default function AdminDashboard({ auth, stats, chartTpsStatus, chartLapor
                 <div className="grid md:grid-cols-2 gap-4">
                     <div className="glass-light rounded-2xl p-5">
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="font-semibold text-gray-700 text-sm">🏆 Leaderboard Petugas</h3>
+                            <h3 className="font-semibold text-gray-700 text-sm flex items-center gap-2">
+                                <Trophy className="w-4 h-4 text-amber-500" />
+                                Leaderboard Petugas
+                            </h3>
                         </div>
                         {leaderboard.length === 0 ? (
                             <p className="text-sm text-gray-400 text-center py-4">Belum ada data petugas</p>
@@ -305,7 +302,7 @@ export default function AdminDashboard({ auth, stats, chartTpsStatus, chartLapor
                                             i === 1 ? 'bg-gray-400 text-white' :
                                             i === 2 ? 'bg-amber-600 text-white' : 'bg-gray-200 text-gray-600'
                                         }`}>
-                                            {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}
+                                            {i + 1}
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="font-semibold text-gray-800 text-sm truncate">{p.name}</div>
@@ -323,29 +320,36 @@ export default function AdminDashboard({ auth, stats, chartTpsStatus, chartLapor
 
                     <div className="glass-light rounded-2xl p-5">
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="font-semibold text-gray-700 text-sm">📋 Laporan Terbaru</h3>
+                            <h3 className="font-semibold text-gray-700 text-sm flex items-center gap-2">
+                                <FileText className="w-4 h-4 text-blue-500" />
+                                Laporan Terbaru
+                            </h3>
                             <a href="/admin/laporan" className="text-xs text-green-600 hover:text-green-700">Lihat semua →</a>
                         </div>
                         {recentLaporan.length === 0 ? (
                             <p className="text-sm text-gray-400 text-center py-4">Belum ada laporan</p>
                         ) : (
                             <div className="space-y-2 overflow-y-auto max-h-64">
-                                {recentLaporan.map(r => (
-                                    <div key={r.id} className="flex items-start gap-2 p-2.5 rounded-lg hover:bg-white/50 transition-colors">
-                                        <span className={`text-xs font-bold mt-0.5 ${PRIORITY_COLOR[r.priority]}`}>▲</span>
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex items-center gap-2 flex-wrap">
-                                                <span className="text-sm font-medium text-gray-800">{r.kategori}</span>
-                                                <span className={`text-xs px-1.5 py-0.5 rounded-full ${LAPORAN_STATUS[r.status]}`}>
-                                                    {LAPORAN_STATUS_LABEL[r.status]}
-                                                </span>
-                                            </div>
-                                            <div className="text-xs text-gray-400 truncate">
-                                                {r.reporter_name} · {r.kecamatan} · {tgl(r.created_at)}
+                                {recentLaporan.map(r => {
+                                    const cfg = STATUS_CONFIG[r.status] ?? STATUS_CONFIG['submitted'];
+                                    return (
+                                        <div key={r.id} className="flex items-start gap-2 p-2.5 rounded-lg hover:bg-white/50 transition-colors">
+                                            <span className={`text-xs font-bold mt-0.5 ${PRIORITY_COLOR[r.priority]}`}>▲</span>
+                                            <div className="flex-1 min-w-0">
+                                                <div className="flex items-center gap-2 flex-wrap">
+                                                    <span className="text-sm font-medium text-gray-800">{r.kategori}</span>
+                                                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${cfg.badge}`}>
+                                                        <cfg.Icon className={`w-3.5 h-3.5 ${cfg.iconClass} ${cfg.spin ? 'animate-spin' : ''}`} />
+                                                        {cfg.label}
+                                                    </span>
+                                                </div>
+                                                <div className="text-xs text-gray-400 truncate">
+                                                    {r.reporter_name} · {r.kecamatan} · {tgl(r.created_at)}
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         )}
                     </div>
@@ -353,14 +357,15 @@ export default function AdminDashboard({ auth, stats, chartTpsStatus, chartLapor
 
                 {/* Quick Nav */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    {[
-                        { href: '/admin/tps',       icon: '🗑️',  label: 'Kelola TPS',       sub: 'Update status & volume' },
-                        { href: '/admin/laporan',   icon: '📋',  label: 'Semua Laporan',    sub: 'Verifikasi & selesaikan' },
-                        { href: '/admin/peta',      icon: '🗺️',  label: 'Peta TPS',         sub: 'Sebaran TPS & laporan' },
-                        { href: '/admin/analytics', icon: '📊',  label: 'Analytics',        sub: 'Statistik & performa' },
-                    ].map(m => (
+                    {([
+                        { href: '/admin/tps',       Icon: Settings2,      label: 'Kelola TPS',    sub: 'Update status & volume'   },
+                        { href: '/admin/laporan',   Icon: ClipboardCheck, label: 'Semua Laporan', sub: 'Verifikasi & selesaikan'  },
+                        { href: '/admin/peta',      Icon: Map,            label: 'Peta TPS',      sub: 'Sebaran TPS & laporan'    },
+                        { href: '/admin/analytics', Icon: BarChart3,      label: 'Analytics',     sub: 'Statistik & performa'     },
+                        { href: '/admin/billing',   Icon: Receipt,        label: 'Tagihan',       sub: 'Invoice & pembayaran'     },
+                    ] as { href: string; Icon: LucideIcon; label: string; sub: string }[]).map(m => (
                         <a key={m.label} href={m.href} className="glass-light rounded-xl p-4 hover:bg-white/90 hover:shadow-md hover:border-green-200 transition-all">
-                            <div className="text-2xl mb-2">{m.icon}</div>
+                            <m.Icon className="w-8 h-8 text-gray-600 mb-2" />
                             <div className="font-semibold text-gray-700 text-sm">{m.label}</div>
                             <div className="text-xs text-gray-400 mt-0.5">{m.sub}</div>
                         </a>

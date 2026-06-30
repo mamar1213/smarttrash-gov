@@ -18,6 +18,9 @@ use App\Http\Controllers\Admin\LaporanController as AdminLaporan;
 use App\Http\Controllers\Admin\PetaController as AdminPeta;
 use App\Http\Controllers\Admin\AnalyticsController as AdminAnalytics;
 use App\Http\Controllers\Admin\ExportController as AdminExport;
+use App\Http\Controllers\Admin\InvoiceController as AdminInvoice;
+use App\Http\Controllers\Internal\InstansiController;
+use App\Http\Controllers\Internal\PaymentChannelController;
 use App\Http\Controllers\Warga\LeaderboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -89,4 +92,18 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/export/laporan',          [AdminExport::class, 'laporanCsv'])->name('admin.export.laporan');
     Route::get('/export/tps',              [AdminExport::class, 'tpsCsv'])->name('admin.export.tps');
     Route::get('/export/analytics',        [AdminExport::class, 'analyticsCsv'])->name('admin.export.analytics');
+    Route::get('/billing',                             [AdminInvoice::class, 'index'])->name('admin.billing');
+    Route::post('/invoices/{invoice}/bukti-transfer',  [AdminInvoice::class, 'uploadBuktiTransfer'])->name('admin.invoice.bukti');
+});
+
+// ── Internal (Super Admin) ────────────────────────────────────────
+Route::middleware(['auth', 'role:super_admin'])->prefix('internal')->group(function () {
+    Route::get('/settings',                        [PaymentChannelController::class, 'index'])->name('internal.settings');
+    Route::post('/payment-channels',               [PaymentChannelController::class, 'store'])->name('internal.channels.store');
+    Route::put('/payment-channels/{paymentChannel}', [PaymentChannelController::class, 'update'])->name('internal.channels.update');
+    Route::delete('/payment-channels/{paymentChannel}', [PaymentChannelController::class, 'destroy'])->name('internal.channels.destroy');
+    Route::get('/instansi',                        [InstansiController::class, 'index'])->name('internal.instansi');
+    Route::get('/instansi/{user}',                 [InstansiController::class, 'show'])->name('internal.instansi.show');
+    Route::post('/instansi/{user}/invoices',       [InstansiController::class, 'storeInvoice'])->name('internal.instansi.invoice.store');
+    Route::post('/invoices/{invoice}/confirm',     [InstansiController::class, 'confirmInvoice'])->name('internal.invoice.confirm');
 });

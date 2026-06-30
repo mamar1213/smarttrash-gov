@@ -1,4 +1,9 @@
 import { router } from '@inertiajs/react';
+import {
+    Truck, Play, CheckCircle2, ClipboardList, Zap, AlertTriangle,
+    Map, History, Trash2, Clock,
+    type LucideIcon,
+} from 'lucide-react';
 import { CollectionRoute, PageProps } from '../../types/models';
 
 interface Props extends PageProps {
@@ -44,9 +49,7 @@ export default function PetugasDashboard({ auth, rute_hari_ini, tps_butuh_angkut
                 {/* Navbar */}
                 <nav className="relative z-10 flex justify-between items-center px-4 py-4">
                     <div className="flex items-center gap-2">
-                        <div className="glass w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow-lg shadow-orange-900/30">
-                            🚛
-                        </div>
+                        <img src="/images/smarttrash-icon-mark.svg" alt="SmartTrash" className="w-7 h-9 drop-shadow" />
                         <div>
                             <div className="font-bold text-white leading-tight">SmartTrash Gov</div>
                             <div className="text-orange-200 text-[10px] uppercase tracking-widest">Petugas Lapangan</div>
@@ -91,10 +94,10 @@ export default function PetugasDashboard({ auth, rute_hari_ini, tps_butuh_angkut
                                     href="/petugas/rute"
                                     className="block w-full text-center bg-orange-500 hover:bg-orange-400 text-white font-bold py-2.5 rounded-xl text-sm transition-colors shadow-lg shadow-orange-900/30"
                                 >
-                                    {rute_hari_ini.status === 'pending'   ? '🚛 Mulai Rute Sekarang' :
-                                     rute_hari_ini.status === 'active'    ? '▶ Lanjutkan Rute' :
-                                     rute_hari_ini.status === 'completed' ? '✅ Rute Selesai — Lihat Detail' :
-                                     '📋 Lihat Detail'}
+                                    {rute_hari_ini.status === 'pending'   ? <><Truck className="w-4 h-4 mr-2 inline" />Mulai Rute Sekarang</> :
+                                     rute_hari_ini.status === 'active'    ? <><Play className="w-4 h-4 mr-2 inline" />Lanjutkan Rute</> :
+                                     rute_hari_ini.status === 'completed' ? <><CheckCircle2 className="w-4 h-4 mr-2 inline" />Rute Selesai — Lihat Detail</> :
+                                     <><ClipboardList className="w-4 h-4 mr-2 inline" />Lihat Detail</>}
                                 </a>
                             </div>
                         ) : (
@@ -104,7 +107,7 @@ export default function PetugasDashboard({ auth, rute_hari_ini, tps_butuh_angkut
                                     href="/petugas/rute"
                                     className="inline-block bg-orange-500 hover:bg-orange-400 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition-colors"
                                 >
-                                    ⚡ Generate Rute Otomatis
+                                    <Zap className="w-4 h-4 mr-2 inline" />Generate Rute Otomatis
                                 </a>
                             </div>
                         )}
@@ -117,7 +120,7 @@ export default function PetugasDashboard({ auth, rute_hari_ini, tps_butuh_angkut
                 {/* Alert TPS butuh angkut */}
                 {tps_butuh_angkut > 0 && (
                     <div className="glass rounded-2xl p-4 flex items-start gap-3">
-                        <span className="text-2xl flex-shrink-0">⚠️</span>
+                        <AlertTriangle className="w-5 h-5 text-amber-300 flex-shrink-0 mt-0.5" />
                         <div>
                             <div className="font-semibold text-amber-200">
                                 {tps_butuh_angkut} TPS membutuhkan pengangkutan
@@ -137,13 +140,15 @@ export default function PetugasDashboard({ auth, rute_hari_ini, tps_butuh_angkut
                             <span className="font-semibold text-gray-700 text-sm">Detail Rute Hari Ini</span>
                         </div>
                         <div className="grid grid-cols-3 divide-x divide-white/30">
-                            {[
-                                { label: 'Total TPS',    value: tpsTotal,   icon: '🗑️' },
-                                { label: 'Selesai',      value: tpsSelesai, icon: '✅' },
-                                { label: 'Sisa',         value: tpsTotal - tpsSelesai, icon: '⏳' },
-                            ].map(s => (
+                            {([
+                                { label: 'Total TPS', value: tpsTotal,              chipBg: 'bg-emerald-500/15', Icon: Trash2,        iconClass: 'text-emerald-500' },
+                                { label: 'Selesai',   value: tpsSelesai,            chipBg: 'bg-emerald-500/15', Icon: CheckCircle2,  iconClass: 'text-emerald-500' },
+                                { label: 'Sisa',      value: tpsTotal - tpsSelesai, chipBg: 'bg-amber-500/15',   Icon: Clock,         iconClass: 'text-amber-500'   },
+                            ] as { label: string; value: number; chipBg: string; Icon: LucideIcon; iconClass: string }[]).map(s => (
                                 <div key={s.label} className="p-4 text-center">
-                                    <div className="text-xl mb-1">{s.icon}</div>
+                                    <div className={`w-10 h-10 rounded-xl ${s.chipBg} flex items-center justify-center mx-auto mb-2`}>
+                                        <s.Icon className={`w-5 h-5 ${s.iconClass}`} />
+                                    </div>
                                     <div className="text-2xl font-bold text-gray-800">{s.value}</div>
                                     <div className="text-xs text-gray-500">{s.label}</div>
                                 </div>
@@ -159,7 +164,7 @@ export default function PetugasDashboard({ auth, rute_hari_ini, tps_butuh_angkut
                         className="group glass-light rounded-2xl p-5 hover:bg-white/90 hover:shadow-md transition-all relative overflow-hidden"
                     >
                         <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-orange-500 to-amber-400 rounded-t-2xl" />
-                        <span className="text-3xl block mb-3">🗺️</span>
+                        <Map className="w-8 h-8 text-gray-600 mb-3" />
                         <span className="font-semibold text-gray-700 text-sm block">Rute & Peta</span>
                         <span className="text-xs text-gray-500">Checklist & navigasi TPS</span>
                         <span className="text-xs text-orange-500 font-medium block mt-2 group-hover:underline">Buka →</span>
@@ -169,7 +174,7 @@ export default function PetugasDashboard({ auth, rute_hari_ini, tps_butuh_angkut
                         className="group glass-light rounded-2xl p-5 hover:bg-white/90 hover:shadow-md transition-all relative overflow-hidden block"
                     >
                         <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-amber-500 to-yellow-400 rounded-t-2xl" />
-                        <span className="text-3xl block mb-3">📊</span>
+                        <History className="w-8 h-8 text-gray-600 mb-3" />
                         <span className="font-semibold text-gray-700 text-sm block">Riwayat Rute</span>
                         <span className="text-xs text-gray-500">Rekap pengangkutan</span>
                         <span className="text-xs text-orange-500 font-medium block mt-2 group-hover:underline">Buka →</span>

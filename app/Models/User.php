@@ -24,6 +24,7 @@ class User extends Authenticatable
         'phone',
         'avatar_url',
         'is_active',
+        'instansi_nama',
         'notif_email',
         'email_verified_at',
         'email_verification_token',
@@ -66,6 +67,11 @@ class User extends Authenticatable
         return $this->hasMany(PointTransaction::class);
     }
 
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class, 'admin_id');
+    }
+
     // ── Scopes ──────────────────────────────────────────────────
 
     public function scopeRole($query, string $role)
@@ -92,9 +98,10 @@ class User extends Authenticatable
     public function getDashboardRoute(): string
     {
         return match ($this->role) {
-            'admin'   => '/admin',
-            'petugas' => '/petugas',
-            default   => '/warga',
+            'super_admin' => '/internal/instansi',
+            'admin'       => '/admin',
+            'petugas'     => '/petugas',
+            default       => '/warga',
         };
     }
 

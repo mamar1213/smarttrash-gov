@@ -1,6 +1,10 @@
 import { FormEvent, lazy, Suspense, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
+import {
+    ClipboardCheck, History, MapPin, Trash2, Loader2, Send, ClipboardList, Map,
+} from 'lucide-react';
 import { PageProps } from '../../types/models';
+import { STATUS_CONFIG } from '../../lib/status-config';
 import type { TpsMarker } from '../../components/maps/PickLocationMap';
 
 const PickLocationMap = lazy(() => import('../../components/maps/PickLocationMap'));
@@ -50,13 +54,6 @@ interface Props extends PageProps {
 
 // ── Konstanta ─────────────────────────────────────────────────────
 
-const STATUS_CONFIG: Record<string, { label: string; badge: string; emoji: string }> = {
-    submitted:   { label: 'Terkirim',      badge: 'bg-blue-100/80 text-blue-700',   emoji: '📤' },
-    verified:    { label: 'Diverifikasi',  badge: 'bg-purple-100/80 text-purple-700', emoji: '✅' },
-    in_progress: { label: 'Diproses',      badge: 'bg-orange-100/80 text-orange-700', emoji: '⚙️' },
-    resolved:    { label: 'Selesai',       badge: 'bg-green-100/80 text-green-700',  emoji: '🎉' },
-    rejected:    { label: 'Ditolak',       badge: 'bg-red-100/80 text-red-700',      emoji: '❌' },
-};
 
 const PRIORITY_LABEL: Record<number, { label: string; color: string }> = {
     1: { label: 'Rendah',  color: 'text-gray-500' },
@@ -165,8 +162,8 @@ export default function Laporan({ auth, laporan, tpsOptions, kategoriList, total
             <div className="glass-dark px-4">
                 <div className="flex gap-0 max-w-2xl mx-auto">
                     {([
-                        { key: 'form',    label: 'Buat Laporan',    emoji: '📢' },
-                        { key: 'riwayat', label: `Riwayat (${totalLaporan})`, emoji: '📋' },
+                        { key: 'form',    label: 'Buat Laporan',           Icon: ClipboardCheck },
+                        { key: 'riwayat', label: `Riwayat (${totalLaporan})`, Icon: History    },
                     ] as const).map(t => (
                         <button
                             key={t.key}
@@ -177,7 +174,7 @@ export default function Laporan({ auth, laporan, tpsOptions, kategoriList, total
                                     : 'border-transparent text-white/50 hover:text-white/80'
                             }`}
                         >
-                            <span>{t.emoji}</span> {t.label}
+                            <t.Icon className="w-4 h-4" /> {t.label}
                         </button>
                     ))}
                 </div>
@@ -217,7 +214,7 @@ export default function Laporan({ auth, laporan, tpsOptions, kategoriList, total
 
                             {form.lat && form.lng ? (
                                 <div className="flex items-center gap-2 glass rounded-lg px-3 py-2 text-xs text-green-200">
-                                    <span>📍</span>
+                                    <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
                                     <span>{form.lat.toFixed(5)}, {form.lng.toFixed(5)}</span>
                                     <button
                                         type="button"
@@ -229,7 +226,7 @@ export default function Laporan({ auth, laporan, tpsOptions, kategoriList, total
                                 </div>
                             ) : (
                                 <div className="text-xs text-white/40 glass rounded-lg px-3 py-2 flex items-center gap-2">
-                                    <span>🗺️</span> Belum ada lokasi dipilih
+                                    <Map className="w-3.5 h-3.5" /> Belum ada lokasi dipilih
                                 </div>
                             )}
 
@@ -241,7 +238,7 @@ export default function Laporan({ auth, laporan, tpsOptions, kategoriList, total
                                 disabled={locating}
                                 className="flex items-center justify-center gap-2 w-full py-2 rounded-lg glass text-white/80 text-sm hover:bg-white/20 transition-colors disabled:opacity-50"
                             >
-                                <span>{locating ? '⏳' : '📍'}</span>
+                                {locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4" />}
                                 {locating ? 'Mendapatkan lokasi...' : 'Gunakan Lokasi Saya'}
                             </button>
 
@@ -344,9 +341,9 @@ export default function Laporan({ auth, laporan, tpsOptions, kategoriList, total
                                 className="w-full bg-green-600 hover:bg-green-500 disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-colors text-sm flex items-center justify-center gap-2 shadow-lg shadow-green-900/30"
                             >
                                 {submitting ? (
-                                    <><span>⏳</span> Mengirim...</>
+                                    <><Loader2 className="w-4 h-4 animate-spin" /> Mengirim...</>
                                 ) : (
-                                    <><span>📤</span> Kirim Laporan (+5 poin)</>
+                                    <><Send className="w-4 h-4" /> Kirim Laporan (+5 poin)</>
                                 )}
                             </button>
 
@@ -363,7 +360,7 @@ export default function Laporan({ auth, laporan, tpsOptions, kategoriList, total
                 <div className="max-w-2xl mx-auto px-4 py-6">
                     {laporan.length === 0 ? (
                         <div className="text-center py-16">
-                            <div className="text-6xl mb-4">📋</div>
+                            <ClipboardList className="w-16 h-16 mx-auto mb-4 text-white/30" />
                             <p className="text-white/70 font-medium">Belum ada laporan</p>
                             <p className="text-white/40 text-sm mt-1">Buat laporan pertama Anda!</p>
                             <button
@@ -384,7 +381,7 @@ export default function Laporan({ auth, laporan, tpsOptions, kategoriList, total
                                     <div key={item.id} className="glass-light rounded-xl p-4">
                                         <div className="flex items-start justify-between mb-2">
                                             <div className="flex items-center gap-2">
-                                                <span className="text-xl">{kat?.emoji ?? '📋'}</span>
+                                                <ClipboardList className="w-5 h-5 text-gray-400 flex-shrink-0" />
                                                 <div>
                                                     <div className="font-semibold text-gray-800 text-sm">
                                                         {kat?.label ?? item.kategori}
@@ -394,14 +391,15 @@ export default function Laporan({ auth, laporan, tpsOptions, kategoriList, total
                                                     </div>
                                                 </div>
                                             </div>
-                                            <span className={`inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full ${statusCfg.badge}`}>
-                                                {statusCfg.emoji} {statusCfg.label}
+                                            <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${statusCfg.badge}`}>
+                                                <statusCfg.Icon className={`w-3.5 h-3.5 ${statusCfg.iconClass} ${statusCfg.spin ? 'animate-spin' : ''}`} />
+                                                {statusCfg.label}
                                             </span>
                                         </div>
 
                                         {item.address_detail && (
                                             <p className="text-xs text-gray-500 mb-1 flex items-start gap-1">
-                                                <span>📍</span>
+                                                <MapPin className="w-3 h-3 flex-shrink-0 mt-0.5" />
                                                 <span>{item.address_detail}</span>
                                             </p>
                                         )}
@@ -412,7 +410,7 @@ export default function Laporan({ auth, laporan, tpsOptions, kategoriList, total
 
                                         <div className="flex items-center gap-3 text-xs text-gray-400 mt-2 pt-2 border-t border-white/30">
                                             <span className={priCfg?.color}>▲ {priCfg?.label}</span>
-                                            {item.tps_name && <span>🗑️ {item.tps_name}</span>}
+                                            {item.tps_name && <span className="flex items-center gap-1"><Trash2 className="w-3 h-3" />{item.tps_name}</span>}
                                             {item.poin_diberikan && (
                                                 <span className="ml-auto text-green-600 font-medium">+{item.poin_diberikan} poin</span>
                                             )}

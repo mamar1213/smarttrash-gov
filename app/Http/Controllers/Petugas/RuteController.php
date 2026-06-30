@@ -109,7 +109,7 @@ class RuteController extends Controller
 
         $rute->mulai();
 
-        return back()->with('success', 'Rute dimulai! Selamat bertugas. 🚛');
+        return back()->with('success', 'Rute dimulai! Selamat bertugas.');
     }
 
     public function tpsSelesai(Request $request): RedirectResponse
@@ -156,10 +156,10 @@ class RuteController extends Controller
         $semuaSelesai = collect($seq)->every(fn ($i) => in_array($i['status'], ['selesai', 'kendala']));
         if ($semuaSelesai) {
             $rute->selesai();
-            return back()->with('success', 'Semua TPS selesai! Rute telah ditandai selesai. 🎉');
+            return back()->with('success', 'Semua TPS selesai. Rute telah ditandai selesai.');
         }
 
-        return back()->with('success', 'TPS berhasil ditandai selesai. ✅');
+        return back()->with('success', 'TPS berhasil ditandai selesai.');
     }
 
     public function kendala(Request $request): RedirectResponse
@@ -191,7 +191,7 @@ class RuteController extends Controller
         $rute = CollectionRoute::forPetugas(auth()->id())->hariIni()->firstOrFail();
         $rute->selesai();
 
-        return back()->with('success', 'Rute selesai! Terima kasih sudah bertugas hari ini. 🏁');
+        return back()->with('success', 'Rute selesai. Terima kasih sudah bertugas hari ini.');
     }
 
     public function riwayat(): Response

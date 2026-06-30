@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
             TpsStationSeeder::class,
             WasteReportSeeder::class,
             RouteSeeder::class,
+            PaymentChannelSeeder::class,
+            InvoiceSeeder::class,
         ]);
     }
 }

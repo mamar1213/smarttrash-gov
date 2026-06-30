@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
+import {
+    Leaf, Recycle, Biohazard, Trash2, Lightbulb, Trophy,
+    type LucideIcon,
+} from 'lucide-react';
 import { PageProps } from '../../types/models';
 
 // ── Types ─────────────────────────────────────────────────────────
@@ -8,7 +12,6 @@ interface KategoriSampah {
     id: string;
     label: string;
     warna: 'green' | 'blue' | 'red' | 'gray';
-    emoji: string;
     deskripsi: string;
     contoh: string[];
     cara_buang: string;
@@ -16,9 +19,22 @@ interface KategoriSampah {
 }
 
 interface Tip {
-    emoji: string;
     tip: string;
 }
+
+const KATEGORI_ICON: Record<string, LucideIcon> = {
+    organik:   Leaf,
+    anorganik: Recycle,
+    b3:        Biohazard,
+    residu:    Trash2,
+};
+
+const KATEGORI_ICON_CLASS: Record<string, string> = {
+    organik:   'text-green-400',
+    anorganik: 'text-blue-400',
+    b3:        'text-red-400',
+    residu:    'text-gray-400',
+};
 
 interface Props extends PageProps {
     kategori: KategoriSampah[];
@@ -85,7 +101,7 @@ export default function Edukasi({ auth, kategori, tips }: Props) {
             <div className="text-white px-4 py-10 text-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-b from-emerald-900/40 to-transparent pointer-events-none" />
                 <div className="relative z-10">
-                    <div className="text-5xl mb-3">♻️</div>
+                    <Recycle className="w-12 h-12 mx-auto mb-3 text-white" />
                     <h1 className="text-2xl font-bold mb-2">Panduan Pemilahan Sampah</h1>
                     <p className="text-green-200/80 text-sm max-w-md mx-auto">
                         Pilah sampah dengan benar untuk menjaga Surabaya tetap bersih dan lingkungan tetap sehat.
@@ -106,13 +122,14 @@ export default function Edukasi({ auth, kategori, tips }: Props) {
                     {kategori.map(k => {
                         const p = PALETTE[k.warna];
                         const isAktif = aktif === k.id;
+                        const KIcon = KATEGORI_ICON[k.id] ?? Leaf;
                         return (
                             <button
                                 key={k.id}
                                 onClick={() => setAktif(isAktif ? null : k.id)}
                                 className={`glass rounded-2xl border-2 p-4 text-left transition-all ${p.border} ${isAktif ? `ring-2 ring-offset-2 ring-offset-transparent ${p.ring} shadow-lg` : 'hover:shadow-lg'}`}
                             >
-                                <div className="text-3xl mb-2">{k.emoji}</div>
+                                <KIcon className={`w-8 h-8 mb-2 ${KATEGORI_ICON_CLASS[k.id] ?? 'text-white/70'}`} />
                                 <div className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full mb-2 ${p.badge}`}>
                                     {k.label}
                                 </div>
@@ -123,10 +140,12 @@ export default function Edukasi({ auth, kategori, tips }: Props) {
                 </div>
 
                 {/* Detail Panel */}
-                {selectedKat && (
+                {selectedKat && (() => {
+                    const DetailIcon = KATEGORI_ICON[selectedKat.id] ?? Leaf;
+                    return (
                     <div className={`glass-light rounded-2xl border-2 p-6 mb-8 transition-all ${PALETTE[selectedKat.warna].border}`}>
                         <div className="flex items-center gap-3 mb-4">
-                            <span className="text-4xl">{selectedKat.emoji}</span>
+                            <DetailIcon className={`w-10 h-10 ${KATEGORI_ICON_CLASS[selectedKat.id] ?? 'text-gray-400'}`} />
                             <div>
                                 <span className={`inline-block text-sm font-bold px-3 py-1 rounded-full ${PALETTE[selectedKat.warna].badge}`}>
                                     Sampah {selectedKat.label}
@@ -154,7 +173,9 @@ export default function Edukasi({ auth, kategori, tips }: Props) {
                             </div>
 
                             <div className="bg-white/60 backdrop-blur-sm rounded-xl p-4 border border-white/50 border-l-4 border-l-yellow-400">
-                                <div className="font-semibold text-gray-700 text-sm mb-2">💡 Tahukah Kamu?</div>
+                                <div className="font-semibold text-gray-700 text-sm mb-2 flex items-center gap-1.5">
+                                        <Lightbulb className="w-4 h-4 text-yellow-500" /> Tahukah Kamu?
+                                    </div>
                                 <p className="text-sm text-gray-600 leading-relaxed italic">{selectedKat.fakta}</p>
                             </div>
                         </div>
@@ -166,11 +187,14 @@ export default function Edukasi({ auth, kategori, tips }: Props) {
                             Tutup ✕
                         </button>
                     </div>
-                )}
+                    );
+                })()}
 
                 {/* Visual Panduan Warna */}
                 <div className="glass-light rounded-2xl p-5 mb-8">
-                    <h3 className="font-semibold text-gray-700 mb-4">🗑️ Panduan Warna Tempat Sampah</h3>
+                    <h3 className="font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                        <Trash2 className="w-4 h-4 text-gray-500" /> Panduan Warna Tempat Sampah
+                    </h3>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                         {[
                             { warna: 'bg-green-500',  label: 'Hijau',  jenis: 'Sampah Organik' },
@@ -180,7 +204,7 @@ export default function Edukasi({ auth, kategori, tips }: Props) {
                         ].map(item => (
                             <div key={item.label} className="flex flex-col items-center text-center gap-2">
                                 <div className={`w-14 h-14 rounded-xl ${item.warna} flex items-center justify-center shadow-lg`}>
-                                    <span className="text-white text-2xl">🗑️</span>
+                                    <Trash2 className="w-7 h-7 text-white" />
                                 </div>
                                 <div className="text-xs font-semibold text-gray-700">{item.label}</div>
                                 <div className="text-xs text-gray-500">{item.jenis}</div>
@@ -194,7 +218,7 @@ export default function Edukasi({ auth, kategori, tips }: Props) {
                 <div className="space-y-3 mb-8">
                     {tips.map((tip, i) => (
                         <div key={i} className="flex items-start gap-3 glass-light rounded-xl p-4">
-                            <span className="text-2xl flex-shrink-0">{tip.emoji}</span>
+                            <Lightbulb className="w-6 h-6 text-amber-400 flex-shrink-0 mt-0.5" />
                             <p className="text-sm text-gray-700 leading-relaxed">{tip.tip}</p>
                         </div>
                     ))}
@@ -202,7 +226,7 @@ export default function Edukasi({ auth, kategori, tips }: Props) {
 
                 {/* CTA Kuis */}
                 <div className="glass rounded-2xl p-6 text-white text-center">
-                    <div className="text-3xl mb-2">🏆</div>
+                    <Trophy className="w-10 h-10 mx-auto mb-2 text-amber-400" />
                     <h3 className="text-lg font-bold mb-1">Sudah Paham? Uji Sekarang!</h3>
                     <p className="text-white/70 text-sm mb-4">
                         Ikuti kuis 7 soal dan menangkan hingga <strong className="text-white">90 poin</strong> untuk ditukar hadiah.

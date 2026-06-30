@@ -1,4 +1,10 @@
 import { router } from '@inertiajs/react';
+import {
+    Star, FileText, CheckCircle2, Brain, Bell, Medal,
+    Map, ClipboardCheck, BookOpen, Trophy, Calendar,
+    Sprout, Zap, Leaf, Award, Crown,
+    type LucideIcon,
+} from 'lucide-react';
 import { PageProps, UserStats } from '../../types/models';
 
 const BADGE_ICONS: Record<string, string> = {
@@ -15,14 +21,14 @@ interface Props extends PageProps {
 export default function WargaDashboard({ auth, stats, unreadNotif }: Props) {
     const { user } = auth;
 
-    const menus = [
-        { title: 'Peta TPS',       desc: 'Lihat lokasi tempat sampah terdekat',           icon: '🗺️', href: '/warga/peta',         color: 'from-green-400 to-emerald-500' },
-        { title: 'Lapor Sampah',   desc: 'Laporkan sampah liar, TPS penuh, atau limbah',  icon: '📢', href: '/warga/laporan',      color: 'from-blue-400 to-blue-500' },
-        { title: 'Panduan Pilah',  desc: 'Cara memilah sampah organik, anorganik & B3',   icon: '♻️', href: '/warga/edukasi',      color: 'from-teal-400 to-teal-500' },
-        { title: 'Kuis Berhadiah', desc: 'Jawab soal dan raih hingga 90 poin bonus',      icon: '🧠', href: '/warga/kuis',         color: 'from-purple-400 to-purple-500' },
-        { title: 'Leaderboard',    desc: 'Lihat peringkat dan bandingkan skor Anda',      icon: '🏆', href: '/warga/leaderboard',  color: 'from-yellow-400 to-amber-400' },
-        { title: 'Jadwal Angkut',  desc: 'Jadwal pengangkutan sampah di kecamatan Anda',  icon: '🗓️', href: '/warga/jadwal',       color: 'from-teal-400 to-teal-500' },
-        { title: 'Notifikasi',     desc: 'Update status laporan dan informasi terbaru',   icon: '🔔', href: '/warga/notifikasi',   color: 'from-indigo-400 to-indigo-500' },
+    const menus: { title: string; desc: string; Icon: LucideIcon; href: string; color: string }[] = [
+        { title: 'Peta TPS',       desc: 'Lihat lokasi tempat sampah terdekat',           Icon: Map,           href: '/warga/peta',         color: 'from-green-400 to-emerald-500' },
+        { title: 'Lapor Sampah',   desc: 'Laporkan sampah liar, TPS penuh, atau limbah',  Icon: ClipboardCheck, href: '/warga/laporan',     color: 'from-blue-400 to-blue-500' },
+        { title: 'Panduan Pilah',  desc: 'Cara memilah sampah organik, anorganik & B3',   Icon: BookOpen,      href: '/warga/edukasi',      color: 'from-teal-400 to-teal-500' },
+        { title: 'Kuis Berhadiah', desc: 'Jawab soal dan raih hingga 90 poin bonus',      Icon: Brain,         href: '/warga/kuis',         color: 'from-purple-400 to-purple-500' },
+        { title: 'Leaderboard',    desc: 'Lihat peringkat dan bandingkan skor Anda',      Icon: Trophy,        href: '/warga/leaderboard',  color: 'from-yellow-400 to-amber-400' },
+        { title: 'Jadwal Angkut',  desc: 'Jadwal pengangkutan sampah di kecamatan Anda',  Icon: Calendar,      href: '/warga/jadwal',       color: 'from-teal-400 to-teal-500' },
+        { title: 'Notifikasi',     desc: 'Update status laporan dan informasi terbaru',   Icon: Bell,          href: '/warga/notifikasi',   color: 'from-indigo-400 to-indigo-500' },
     ];
 
     const levelInfo = getLevelInfo(stats.total_poin);
@@ -47,12 +53,12 @@ export default function WargaDashboard({ auth, stats, unreadNotif }: Props) {
                 {/* Navbar */}
                 <nav className="relative z-10 flex justify-between items-center px-4 py-4">
                     <div className="flex items-center gap-2">
-                        <span className="text-2xl">🗑️</span>
+                        <img src="/images/smarttrash-icon-mark.svg" alt="SmartTrash" className="w-7 h-9 drop-shadow" />
                         <span className="font-bold text-white text-lg tracking-tight">SmartTrash Gov</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <a href="/warga/notifikasi" className="relative text-white/80 hover:text-white transition-colors p-1.5">
-                            <span className="text-xl leading-none">🔔</span>
+                            <Bell className="w-5 h-5" />
                             {unreadNotif > 0 && (
                                 <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
                                     {unreadNotif > 9 ? '9+' : unreadNotif}
@@ -86,7 +92,9 @@ export default function WargaDashboard({ auth, stats, unreadNotif }: Props) {
 
                             {/* Level badge */}
                             <div className="glass rounded-2xl px-4 py-3 text-center">
-                                <div className="text-2xl">{levelInfo.icon}</div>
+                                <div className={`w-8 h-8 rounded-lg ${levelInfo.chipBg} flex items-center justify-center mx-auto mb-1`}>
+                                    <levelInfo.Icon className={`w-4 h-4 ${levelInfo.iconClass}`} />
+                                </div>
                                 <div className="text-white font-bold text-sm">{levelInfo.label}</div>
                                 <div className="text-green-200 text-xs">{stats.total_poin} poin</div>
                             </div>
@@ -98,15 +106,17 @@ export default function WargaDashboard({ auth, stats, unreadNotif }: Props) {
             <div className="max-w-4xl mx-auto px-4 -mt-4 pb-10 space-y-6">
                 {/* Stat Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    {[
-                        { label: 'Total Poin',      value: stats.total_poin,       icon: '⭐', accent: 'text-yellow-300' },
-                        { label: 'Laporan Dibuat',  value: stats.laporan_dibuat,   icon: '📋', accent: 'text-blue-300' },
-                        { label: 'Laporan Selesai', value: stats.laporan_verified, icon: '✅', accent: 'text-green-300' },
-                        { label: 'Kuis Selesai',    value: stats.kuis_selesai,     icon: '🧠', accent: 'text-purple-300' },
-                    ].map(s => (
+                    {([
+                        { label: 'Total Poin',      value: stats.total_poin,       chipBg: 'bg-amber-500/15',   Icon: Star,         iconClass: 'text-amber-400',   fill: true  },
+                        { label: 'Laporan Dibuat',  value: stats.laporan_dibuat,   chipBg: 'bg-blue-500/15',    Icon: FileText,     iconClass: 'text-blue-400',    fill: false },
+                        { label: 'Laporan Selesai', value: stats.laporan_verified, chipBg: 'bg-emerald-500/15', Icon: CheckCircle2, iconClass: 'text-emerald-400', fill: false },
+                        { label: 'Kuis Selesai',    value: stats.kuis_selesai,     chipBg: 'bg-violet-500/15',  Icon: Brain,        iconClass: 'text-violet-400',  fill: false },
+                    ] as { label: string; value: number; chipBg: string; Icon: LucideIcon; iconClass: string; fill: boolean }[]).map(s => (
                         <div key={s.label} className="glass rounded-xl p-4 text-center">
-                            <div className="text-xl mb-1">{s.icon}</div>
-                            <div className={`text-2xl font-bold ${s.accent}`}>{s.value}</div>
+                            <div className={`w-10 h-10 rounded-xl ${s.chipBg} flex items-center justify-center mx-auto mb-2`}>
+                                <s.Icon className={`w-5 h-5 ${s.iconClass}`} {...(s.fill ? { fill: 'currentColor' } : {})} />
+                            </div>
+                            <div className="text-2xl font-bold text-white">{s.value}</div>
                             <div className="text-white/60 text-xs mt-0.5">{s.label}</div>
                         </div>
                     ))}
@@ -123,7 +133,7 @@ export default function WargaDashboard({ auth, stats, unreadNotif }: Props) {
                                 className="group glass-light rounded-2xl p-5 hover:bg-white/90 hover:-translate-y-0.5 transition-all block overflow-hidden relative"
                             >
                                 <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${m.color} rounded-t-2xl`} />
-                                <div className="text-3xl mb-3 mt-1">{m.icon}</div>
+                                <m.Icon className="w-8 h-8 text-gray-600 mb-3 mt-1" />
                                 <div className="font-semibold text-gray-800 text-sm">{m.title}</div>
                                 <div className="text-xs text-gray-500 mt-1 leading-relaxed">{m.desc}</div>
                                 <div className="mt-3 text-xs text-green-600 font-medium group-hover:underline">Buka →</div>
@@ -136,7 +146,10 @@ export default function WargaDashboard({ auth, stats, unreadNotif }: Props) {
                 {stats.badges.length > 0 && (
                     <div className="glass-light rounded-2xl p-5">
                         <div className="flex items-center justify-between mb-3">
-                            <h2 className="font-semibold text-gray-700 text-sm">🏅 Badge Anda ({stats.badges.length})</h2>
+                            <h2 className="font-semibold text-gray-700 text-sm flex items-center gap-1.5">
+                            <Medal className="w-4 h-4 text-amber-500" />
+                            Badge Anda ({stats.badges.length})
+                        </h2>
                             <a href="/warga/leaderboard" className="text-xs text-green-600 hover:underline">Lihat semua →</a>
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -160,7 +173,12 @@ export default function WargaDashboard({ auth, stats, unreadNotif }: Props) {
                 <div className="glass-light rounded-2xl p-5">
                     <div className="flex items-center justify-between mb-3">
                         <div>
-                            <span className="font-semibold text-gray-700 text-sm">{levelInfo.icon} Level {levelInfo.label}</span>
+                            <span className="font-semibold text-gray-700 text-sm flex items-center gap-1.5">
+                                    <div className={`w-6 h-6 rounded-md ${levelInfo.chipBg} flex items-center justify-center`}>
+                                        <levelInfo.Icon className={`w-3.5 h-3.5 ${levelInfo.iconClass}`} />
+                                    </div>
+                                    Level {levelInfo.label}
+                                </span>
                             <span className="text-gray-400 text-xs ml-2">→ {levelInfo.next}</span>
                         </div>
                         <span className="text-sm font-bold text-green-600">{stats.total_poin} / {levelInfo.maxPoin} poin</span>
@@ -181,12 +199,12 @@ export default function WargaDashboard({ auth, stats, unreadNotif }: Props) {
 }
 
 function getLevelInfo(poin: number) {
-    const levels = [
-        { label: 'Pemula',    icon: '🌱', min: 0,    max: 99,   next: 'Pejuang' },
-        { label: 'Pejuang',   icon: '⚡', min: 100,  max: 299,  next: 'Pahlawan' },
-        { label: 'Pahlawan',  icon: '🌿', min: 300,  max: 599,  next: 'Duta' },
-        { label: 'Duta',      icon: '🏆', min: 600,  max: 999,  next: 'Legenda' },
-        { label: 'Legenda',   icon: '👑', min: 1000, max: 9999, next: 'Legenda' },
+    const levels: { label: string; Icon: LucideIcon; chipBg: string; iconClass: string; min: number; max: number; next: string }[] = [
+        { label: 'Pemula',   Icon: Sprout, chipBg: 'bg-emerald-500/15', iconClass: 'text-emerald-400', min: 0,    max: 99,   next: 'Pejuang'  },
+        { label: 'Pejuang',  Icon: Zap,    chipBg: 'bg-amber-500/15',   iconClass: 'text-amber-400',   min: 100,  max: 299,  next: 'Pahlawan' },
+        { label: 'Pahlawan', Icon: Leaf,   chipBg: 'bg-emerald-500/15', iconClass: 'text-emerald-400', min: 300,  max: 599,  next: 'Duta'     },
+        { label: 'Duta',     Icon: Award,  chipBg: 'bg-blue-500/15',    iconClass: 'text-blue-400',    min: 600,  max: 999,  next: 'Legenda'  },
+        { label: 'Legenda',  Icon: Crown,  chipBg: 'bg-amber-500/15',   iconClass: 'text-amber-400',   min: 1000, max: 9999, next: 'Legenda'  },
     ];
     const level = levels.findLast(l => poin >= l.min) ?? levels[0];
     return { ...level, maxPoin: level.max + 1 };
